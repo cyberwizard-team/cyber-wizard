@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Wizard — Կիբերիմաստուն</title>
+<style>
+:root{
+  --navy:#13245b;--blue:#2458b8;--sky:#dff4ff;--purple:#6948bd;
+  --gold:#ffd45e;--green:#26a269;--red:#d94343;--ink:#18264f;
+  --paper:#fffdf8;--muted:#617094;--line:#d9e5ff;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,"Noto Sans Armenian",sans-serif;color:var(--ink);
+ background:radial-gradient(circle at 10% 10%,#fff9ee 0,#ffeed6 42%,#ffe6df 100%);min-height:100vh}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid #ffb703;outline-offset:3px}
+.app{max-width:1100px;margin:0 auto;padding:18px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;color:var(--navy);font-weight:900}
+.brand-icon{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#e07a2d,#b54869);color:white;font-size:30px;box-shadow:0 6px 0 #6e2f46}
+.brand small{display:block;font-size:12px;letter-spacing:1.5px;color:var(--purple);margin-top:3px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 13px;font-weight:800;box-shadow:0 3px 0 #e6ccb2}
+.panel{background:rgba(255,253,248,.96);border:2px solid white;border-radius:26px;box-shadow:0 14px 40px #6e3b1e1c;overflow:hidden}
+.eyebrow{color:var(--purple);font-weight:900;text-transform:uppercase;letter-spacing:1.8px;font-size:13px}
+h1{font-size:clamp(30px,4.5vw,48px);line-height:1.05;margin:8px 0;color:var(--navy);letter-spacing:-1.2px}
+h1 span{color:var(--purple)}
+.subtitle{font-size:clamp(16px,1.8vw,19px);line-height:1.55;margin:0}
+
+.splash-panel{padding:24px;text-align:center}
+.splash-header{max-width:680px;margin:0 auto 16px}
+.map-full-wrap{border-radius:22px;overflow:hidden;border:4px solid #fff;box-shadow:0 12px 28px #6e3b1e22;background:#fff6e8;max-width:960px;margin:0 auto}
+.map-full-wrap img{display:block;width:100%;height:auto}
+.splash-actions{margin-top:20px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+
+.hub-panel{padding:24px}
+.wizard-welcome{display:grid;grid-template-columns:190px 1fr;gap:20px;align-items:center;background:linear-gradient(135deg,#fffaf0 0%,#ffeed8 100%);border:2px solid #f0d7b8;border-radius:22px;padding:18px;margin-bottom:20px}
+.wizard-avatar{width:180px;height:180px;border-radius:24px;background:#fff;border:3px solid #fff;box-shadow:0 8px 0 #e6be95;padding:6px;display:grid;place-items:center;margin:0 auto}
+.wizard-avatar img{width:100%;height:100%;object-fit:contain;border-radius:18px}
+.emoji-fallback{font-size:86px;line-height:1;display:block;text-align:center}
+.rules-compact{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.rule-mini{background:#fff;border:1px solid #ecd6ba;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.4}
+.rule-mini strong{display:block;color:var(--navy);margin-bottom:2px;font-size:14px}
+
+.primary,.secondary,.danger{border:0;border-radius:15px;padding:13px 22px;font-weight:900;box-shadow:0 5px 0 #5b321b;transition:transform .12s,filter .12s}
+.primary{background:linear-gradient(135deg,#30c978,#15995c);color:#fff;font-size:18px}
+.secondary{background:linear-gradient(135deg,#f08a3e,#c95b3c);color:#fff}
+.danger{background:#e95151;color:#fff}
+.primary:hover,.secondary:hover,.danger:hover{filter:brightness(1.05);transform:translateY(-2px)}
+.primary:active,.secondary:active,.danger:active{transform:translateY(2px);box-shadow:0 2px 0 #5b321b}
+.button-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.section-title{font-size:24px;color:var(--navy);margin:0 0 6px}
+.muted{color:var(--muted);line-height:1.55}
+
+.map-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}
+.level-card{position:relative;border:2px solid #ecd6ba;background:#fffaf2;border-radius:18px;padding:14px 10px;text-align:center;min-height:175px;color:var(--ink);transition:.15s;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.level-card .art{width:84px;height:84px;object-fit:contain;margin:4px auto 8px;display:block}
+.level-card strong{display:block;font-size:14px;line-height:1.35}
+.level-card small{display:block;margin-top:6px;color:var(--muted)}
+.level-card.available{border-color:#e5a468;background:#fff;box-shadow:0 5px 0 #e6be95}
+.level-card.available:hover{transform:translateY(-3px)}
+.level-card.done{border-color:#7bd7aa;background:#edfff4}
+.level-card.locked{opacity:.62;cursor:not-allowed}
+.level-card .badge{position:absolute;top:8px;right:8px;font-size:12px;background:#fff;border-radius:20px;padding:3px 7px;border:1px solid #ead7c0}
+
+.screen{padding:clamp(18px,4vw,34px);margin-top:18px}
+.game-head{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.back{border:1px solid #e2c8aa;background:white;border-radius:12px;padding:9px 13px;font-weight:800;color:var(--navy)}
+.progress{height:10px;background:#f2e2ce;border-radius:20px;overflow:hidden;margin:18px 0}
+.progress span{height:100%;display:block;background:linear-gradient(90deg,#f08a3e,#30c978);width:0;transition:width .3s}
+.question-layout{display:grid;grid-template-columns:1fr 200px;gap:22px;align-items:center}
+.question-box{background:#fffaf2;border:2px solid #ecd6ba;border-radius:22px;padding:22px}
+.level-label{font-size:13px;color:var(--purple);font-weight:900;letter-spacing:.7px}
+.question{font-size:clamp(21px,3vw,29px);line-height:1.4;margin:12px 0 20px;color:var(--navy)}
+.options{display:grid;gap:10px}
+.option{display:flex;gap:12px;align-items:center;text-align:left;width:100%;border:2px solid #ead4b7;background:#fff;border-radius:14px;padding:14px;color:var(--ink);font-weight:700;line-height:1.4}
+.option .letter{flex:0 0 32px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#ffeed9;color:#9e4718;font-weight:900}
+.option:hover:not(:disabled){border-color:#e59752;background:#fff7eb}
+.option.correct{border-color:#43bd7e;background:#eafff2}
+.option.wrong{border-color:#ed7474;background:#fff0f0}
+.option:disabled{cursor:default}
+.mascot-mini{text-align:center;background:#fffaf2;border:2px solid #ecd6ba;border-radius:20px;padding:12px}
+.mascot-mini img{width:130px;height:130px;object-fit:contain;display:block;margin:0 auto}
+.feedback{margin-top:16px;padding:15px 17px;border-radius:15px;line-height:1.55;border:2px solid}
+.feedback.good{background:#eafff2;border-color:#8cddb0}.feedback.bad{background:#fff4e8;border-color:#ffd08a}
+.feedback strong{display:block;margin-bottom:4px;font-size:18px}
+.game-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px}
+.hidden{display:none!important}
+.result{text-align:center;padding:30px}
+.trophy-img{width:120px;height:120px;object-fit:contain;margin:6px auto;display:block}
+.trophy{font-size:90px;margin:6px}
+.result h2{font-size:clamp(28px,4vw,42px);color:var(--navy);margin:8px}
+.score-big{font-size:clamp(30px,5vw,48px);font-weight:900;color:var(--purple);margin:14px}
+.stars{font-size:32px;letter-spacing:5px}
+.certificate{max-width:700px;margin:22px auto;padding:28px;border:8px double #d6a928;border-radius:18px;background:#fffdf0}
+.certificate h3{font-size:30px;color:var(--navy);margin:5px}
+.certificate .cert-title{letter-spacing:3px;font-size:14px;color:#956d00;font-weight:900}
+.name-input{width:min(100%,340px);padding:12px 14px;border:2px solid #ecd6ba;border-radius:12px;font:inherit;margin:10px 0}
+.footer{text-align:center;color:#6e5239;font-size:12px;padding:22px 10px}
+@media(max-width:760px){
+  .wizard-welcome{grid-template-columns:1fr;text-align:center}
+  .rules-compact{grid-template-columns:1fr}
+  .map-grid{grid-template-columns:repeat(2,1fr)}
+  .question-layout{grid-template-columns:1fr}
+  .mascot-mini{display:none}
+  .stats{font-size:12px}
+  .brand{font-size:14px}
+  .brand-icon{width:44px;height:44px}
+}
+@media print{body{background:#fff}.topbar,.no-print,.footer{display:none!important}.panel{box-shadow:none}.certificate{margin:0 auto;page-break-inside:avoid}.result{padding:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🛡️</div>
+      <div>CYBER WIZARD<small>ԿԻԲԵՐԻՄԱՍՏՈՒՆ</small></div>
+    </div>
+    <div class="stats">
+      <button type="button" class="back" data-action="to-splash">🗺️ Քարտեզի դիտում</button>
+      <div class="pill">⭐ Միավորներ՝ <span id="totalScore">0</span></div>
+      <div class="pill">🏅 Մակարդակներ՝ <span id="levelCount">0</span>/5</div>
+    </div>
+  </header>
+
+  <main>
+    <section id="splash" class="panel splash-panel">
+      <div class="splash-header">
+        <div class="eyebrow">Արկածը սկսվում է այստեղ · 4–6-րդ դասարաններ</div>
+        <h1>CYBER <span>WIZARD</span></h1>
+        <p class="subtitle"><strong>Կիբերիմաստուն․ պաշտպանի՛ր քո թվային աշխարհը։</strong> Անցի՛ր 5 կախարդական տարածքներով և հավաքի՛ր Կիբերապաստանի վահանը։</p>
+      </div>
+
+      <div class="map-full-wrap">
+        <img id="splashMapImg" src="images/map.png" alt="Կախարդական քարտեզ">
+        <div id="splashMapFallback" class="hidden" style="padding:36px;font-size:20px">🗺️ Կախարդական աշխարհի քարտեզ</div>
+      </div>
+
+      <div class="splash-actions">
+        <button type="button" id="startAdventureBtn" class="primary">Սկսել արկածը 🚀</button>
+      </div>
+    </section>
+
+    <section id="map" class="panel hub-panel hidden">
+      <div class="wizard-welcome">
+        <div class="wizard-avatar">
+          <img id="wizardImg" src="images/wizard.png" alt="Կիբերիմաստուն">
+          <span id="wizardFallback" class="emoji-fallback hidden">🧙🏻‍♂️</span>
+        </div>
+        <div>
+          <div class="eyebrow">Բարի գալուստ թվային աշխարհ</div>
+          <h2 class="section-title">Ողջո՜ւյն, ես Կիբերիմաստունն եմ</h2>
+          <p class="muted" style="margin:4px 0">Ես կուղեկցեմ քեզ ամբողջ ճանապարհին։ Հիշի՛ր խաղի 3 գլխավոր կանոնները և ընտրի՛ր առաջին մակարդակը.</p>
+          <div class="rules-compact">
+            <div class="rule-mini"><strong>🧠 Մտածի՛ր</strong>Կարդա՛ իրավիճակը և ընտրի՛ր ամենաանվտանգ քայլը։</div>
+            <div class="rule-mini"><strong>⭐ Հավաքի՛ր միավորներ</strong>Յուրաքանչյուր ճիշտ պատասխանը տալիս է 10 միավոր։</div>
+            <div class="rule-mini"><strong>🧑‍🏫 Հարցրո՛ւ մեծահասակին</strong>Եթե վստահ չես՝ կանգ առ և օգնություն խնդրիր։</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-head">
+        <div>
+          <h3 class="section-title" style="font-size:20px">Ընտրի՛ր մակարդակը</h3>
+          <p class="muted" style="margin:0;font-size:14px">Անցի՛ր մակարդակները հերթականությամբ՝ հավաքելով վահանի մասերը։</p>
+        </div>
+        <div class="pill">🛡️ Վահան՝ <span id="shieldCount">0</span>/5</div>
+      </div>
+
+      <div id="mapGrid" class="map-grid"></div>
+    </section>
+
+    <section id="game" class="panel screen hidden">
+      <div class="game-head">
+        <button type="button" class="back" data-action="back-to-map">← Մակարդակներ</button>
+        <div class="pill" id="questionCounter">Հարց 1/4</div>
+        <div class="pill">⭐ <span id="gameScore">0</span></div>
+      </div>
+      <div class="progress"><span id="progressBar"></span></div>
+      <div class="question-layout">
+        <div class="question-box">
+          <div class="level-label" id="levelLabel">ՄԱԿԱՐԴԱԿ 1</div>
+          <h2 class="question" id="questionText"></h2>
+          <div id="options" class="options"></div>
+          <div id="feedback" class="feedback hidden" role="status" aria-live="polite"></div>
+          <div class="game-footer"><span class="muted" id="hintText">Ընտրի՛ր մեկ պատասխան։</span><button type="button" class="primary hidden" data-action="next-question" id="nextBtn">Հաջորդը →</button></div>
+        </div>
+        <div class="mascot-mini">
+          <img id="miniWizardImg" src="images/wizard.png" alt="Կիբերիմաստուն">
+          <span id="miniWizardFallback" class="emoji-fallback hidden">🧙🏻‍♂️</span>
+          <div style="font-size:15px;font-weight:900;color:var(--purple);margin-top:6px">Դու կարող ես։</div>
+          <div style="font-size:24px;margin-top:6px">🛡️✨</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="levelResult" class="panel result hidden">
+      <img id="levelTrophyImg" class="trophy-img" src="images/level1.png" alt="">
+      <div class="trophy hidden" id="levelTrophyFallback">🏰</div>
+      <h2 id="levelResultTitle">Մակարդակն ավարտված է։</h2>
+      <p class="muted" id="levelResultText"></p><div class="score-big" id="levelPoints">+0 միավոր</div>
+      <div class="button-row" style="justify-content:center"><button type="button" class="primary" data-action="continue-game" id="continueBtn">Շարունակել →</button></div>
+    </section>
+
+    <section id="finalResult" class="panel result hidden">
+      <div class="trophy">🏆</div><div class="eyebrow">Արկածն ավարտված է</div>
+      <h2>Դու Կիբերիմաստուն ես։</h2>
+      <p class="muted">Դու անցար բոլոր 5 մակարդակները։ Հիշի՛ր՝ ամենաանվտանգ քայլը երբեմն կանգ առնելն ու վստահելի մեծահասակից օգնություն խնդրելն է։</p>
+      <div class="stars" id="finalStars">⭐⭐⭐</div><div class="score-big"><span id="finalScore">0</span> / <span id="maxScore">0</span></div>
+      <p id="finalMessage" class="muted"></p>
+      <div class="certificate">
+        <div class="cert-title">ՎԿԱՅԱԿԱՆ</div><div style="font-size:42px;margin:6px">🛡️</div>
+        <h3>CYBER WIZARD</h3><p>Այս վկայականը շնորհվում է</p>
+        <input id="playerName" class="name-input no-print" maxlength="40" placeholder="Գրի՛ր անունդ (ըստ ցանկության)" aria-label="Անունը վկայականի համար">
+        <div id="certName" style="font-size:23px;font-weight:900;color:#6948bd;min-height:30px">Կիբերիմաստունին</div>
+        <p>անձնական տվյալների պաշտպանության արկածը հաջողությամբ ավարտելու համար։</p>
+        <div style="font-size:13px;color:#8b6b16">✨ Մտածի՛ր • Ստուգի՛ր • Պաշտպանի՛ր ✨</div>
+      </div>
+      <div class="button-row no-print" style="justify-content:center">
+        <button type="button" class="primary" data-action="print-cert">Տպել վկայականը 🖨️</button>
+        <button type="button" class="secondary" data-action="restart-game">Խաղալ կրկին ↻</button>
+      </div>
+    </section>
+  </main>
+  <div class="footer">Cyber Wizard · Ուսումնական խաղ 4–6-րդ դասարանների համար · Խաղը չի հավաքում կամ ուղարկում անձնական տվյալներ։</div>
+</div>
+<script>
+const levels = [
+ {title:"Գաղտնաբառերի ամրոց",emoji:"🏰",img:"images/level1.png",short:"Գաղտնաբառեր",questions:[
+  {q:"Ո՞ր գաղտնաբառն է ավելի անվտանգ։",opts:["123456","!7Kp$9aL","իմանունը"],a:1,why:"Երկար և դժվար գուշակվող գաղտնաբառը ավելի անվտանգ է։ Մի՛ օգտագործիր անունդ կամ հեշտ գուշակվող թվերը։"},
+  {q:"Ընկերդ խնդրում է քո խաղի գաղտնաբառը։ Ի՞նչ կանես։",opts:["Կտամ, որովհետև ընկեր է","Կուղարկեմ միայն մեկ անգամ","Չեմ կիսվի գաղտնաբառով և անհրաժեշտության դեպքում կասեմ մեծահասակին"],a:2,why:"Գաղտնաբառը անձնական գաղտնիք է։ Այն չպետք է կիսել նույնիսկ ընկերների հետ։"},
+  {q:"Որտե՞ղ է ճիշտ պահել գաղտնաբառերը։",opts:["Գրատախտակին կամ ընդհանուր ֆայլում","Գաղտնաբառերի կառավարիչում՝ ծնողի օգնությամբ","Հեռախոսի նշումներում՝ «Գաղտնաբառեր» անունով"],a:1,why:"Գաղտնաբառերի կառավարիչը ծրագիր է, որը գաղտնաբառերը պահում է գաղտնագրված և պահանջում է մեկ հիմնական գաղտնաբառ։ Ընտրիր վստահելի ծրագիր ծնողիդ հետ։"},
+  {q:"Նոր հաշիվ ես բացում։ Ի՞նչ գաղտնաբառ կդնես։",opts:["Նույնը, ինչ մյուս հաշիվներումս՝ չմոռանալու համար","Նոր, երկար գաղտնաբառ՝ տառերից, թվերից և նշաններից","Ընտանիքիս անդամի ծննդյան տարեթիվը"],a:1,why:"Եթե մեկ գաղտնաբառը գողացվի, նույնով բոլոր հաշիվները վտանգի տակ կլինեն։ Յուրաքանչյուր հաշվի համար դիր տարբեր գաղտնաբառ։"},
+  {q:"Ընկերդ պատահաբար տեսել է, թե ինչպես ես մուտքագրում գաղտնաբառդ։ Ամենալավ քայլը՝",opts:["Ոչինչ, նա ընկեր է","Շուտ փոխել գաղտնաբառը","Սպասել՝ տեսնելու, թե կօգտագործի՞ արդյոք"],a:1,why:"Եթե ուրիշը գիտի գաղտնաբառդ, փոխիր այն անմիջապես, թեկուզ դա պատահաբար է եղել։"},
+  {q:"Դպրոցի ընդհանուր համակարգչում հաշվի էջը առաջարկում է «Հիշիր ինձ»։",opts:["Սեղմում եմ, որ հաջորդ անգամ արագ մտնեմ","Չեմ սեղմում և ավարտելուց հետո դուրս եմ գալիս հաշվից","Սեղմում եմ, եթե ոչ ոք չի նայում"],a:1,why:"Ընդհանուր համակարգչով օգտվելուց հետո միշտ դուրս եկ հաշվից, որ հաջորդ մարդը չմտնի քո էջ։"},
+ ]},
+ {title:"Անձնական տվյալների անտառ",emoji:"🌳",img:"images/level2.png",short:"Անձնական տվյալներ",questions:[
+  {q:"Ո՞րն է անձնական տեղեկության օրինակ։",opts:["Սիրելի գույնը՝ կապույտ","Տան հասցեն և հեռախոսահամարը","Երկնքի գույնը"],a:1,why:"Տան հասցեն և հեռախոսահամարը կարող են ցույց տալ՝ որտեղ ես ապրում կամ ինչպես կապվել քեզ հետ։ Դրանք անծանոթներին մի՛ ուղարկիր։"},
+  {q:"Անծանոթը խաղում հարցնում է՝ ո՞ր դպրոցում ես սովորում։",opts:["Ասում եմ դպրոցի անունը","Ուղարկում եմ նաև դասացուցակը","Չեմ պատասխանում և տեղեկացնում եմ վստահելի մեծահասակին"],a:2,why:"Դպրոցի անունը և առօրյա տեղաշարժի տվյալները կարող են բացահայտել քո գտնվելու վայրը։ Անծանոթին մի՛ տրամադրիր դրանք։"},
+  {q:"Կարելի՞ է համացանցում հրապարակել ընկերոջդ լուսանկարը։",opts:["Այո, եթե ընկերս նկարում ժպտում է","Ոչ, նախ պետք է ստանալ ընկերոջս համաձայնությունը","Այո, եթե նրա դեմքը չեմ նշում"],a:1,why:"Լուսանկարը անձնական տեղեկություն է։ Հրապարակելուց առաջ հարցրու ընկերոջդ թույլտվությունը։"},
+  {q:"Նոր սոցցանցային հաշիվ ես բացել։ Ո՞ր կարգավորումն է ավելի անվտանգ։",opts:["Բաց հաշիվ՝ ավելի շատ հետևորդներ ունենալու համար","Փակ հաշիվ, որին հետևել կարող են միայն հաստատված մարդիկ","Լուսանկարները բաց են, գրառումները՝ փակ"],a:1,why:"Փակ հաշվի դեպքում ինքդ ես որոշում՝ ով կտեսնի քո նյութերը։ Կարգավորումները ստուգիր ծնողիդ հետ։"},
+  {q:"Անծանոթ պրոֆիլը գրում է՝ «Ես քո հասակակիցն եմ, խաղանք»։ Նրա էջում կա մեկ նկար, ընկերներ չկան։",opts:["Ընդունում եմ, քանի որ նա իմ տարիքի է","Չեմ ընդունում, քանի որ պրոֆիլը կարող է կեղծ լինել","Ընդունում եմ, բայց ոչինչ չեմ պատմում"],a:1,why:"Առցանց ցանկացած մարդ կարող է ինչ ուզի գրել իր մասին։ Ընդունիր միայն նրանց, ում իրականում ճանաչում ես։"},
+  {q:"Բակի նկար ես անում հրապարակելու համար։ Ի՞նչն է խնդիր դառնում։",opts:["Ոչինչ, բակերը նման են","Տան համարը կամ դպրոցի ցուցանակը կարող են ցույց տալ, թե որտեղ ես ապրում","Միայն նկարի որակը"],a:1,why:"Նկարի ետնապլանում երևացող համարները, ցուցանակները և նշանները կարող են բացահայտել քո գտնվելու վայրը։ Նկարելուց առաջ նայիր ետնապլանը։"},
+ ]},
+ {title:"Կասկածելի հաղորդագրությունների քարանձավ",emoji:"💬",img:"images/level3.png",short:"Կասկածելի հաղորդագրություններ",questions:[
+  {q:"Հաղորդագրություն ես ստանում․ «Դու շահել ես հեռախոս։ Ուղարկիր գաղտնաբառդ»։ Ի՞նչ կանես։",opts:["Կուղարկեմ արագ, մինչև մրցանակը չկորչի","Չեմ ուղարկի գաղտնաբառը, ցույց կտամ մեծահասակին","Կուղարկեմ միայն անունս ու գաղտնաբառը"],a:1,why:"Մրցանակ խոստանալը և շտապեցնելը կարող են խաբեության նշան լինել։ Գաղտնաբառ երբեք մի՛ ուղարկիր։"},
+  {q:"Անծանոթ հղումով հաղորդագրություն է եկել։",opts:["Բացում եմ միայն մեկ անգամ՝ ստուգելու համար","Չեմ սեղմում, ջնջում եմ հաղորդագրությունը և արգելափակում ուղարկողին","Բացում եմ, եթե հղումը կարճ է"],a:1,why:"Անծանոթ հղումը կարող է վնասակար լինել։ Մի՛ սեղմիր, ջնջիր և արգելափակիր ուղարկողին։ Կասկածի դեպքում հարցրու մեծահասակին։"},
+  {q:"Կայքը գրում է՝ «Մուտքագրիր SMS-ով ստացած կոդը, որ ստանաս նվերը»։",opts:["Մուտքագրում եմ, եթե կայքը հայտնի է թվում","Չեմ մուտքագրում կոդը և փակում եմ կայքը","Մուտքագրում եմ, եթե կայքը խոստանում է չփոխանցել կոդը"],a:1,why:"Հաստատման կոդը կարող է ուրիշին թույլ տալ մուտք գործել քո հաշիվ։ Այն մի՛ փոխանցիր ոչ մեկին։"},
+  {q:"Ստացել ես հղում՝ «youtub3-prize.com»։ Ի՞նչն է կասկածելի։",opts:["Ոչինչ, YouTube-ի անունն է","Անունը նման է հայտնի կայքի, բայց տառերից մեկը փոխված է","Միայն այն, որ կայքը .com է"],a:1,why:"Խաբեբաները ստեղծում են հայտնի կայքերին շատ նման հասցեներ։ Նախքան սեղմելը կարդա հասցեն, իսկ կասկածի դեպքում մի՛ բացիր։"},
+  {q:"Ընկերոջդ հաշվից գրում են՝ «Փողի խնդիր ունեմ, արագ ուղարկիր քարտիդ տվյալները»։",opts:["Ուղարկում եմ, քանի որ գրողը ընկերս է","Այլ եղանակով՝ զանգով կամ անձամբ, ստուգում եմ ընկերոջս","Գրում եմ «Ինչո՞ւ» և սպասում պատասխանին"],a:1,why:"Ընկերոջ հաշիվը կարող է կոտրված լինել։ Ստուգիր զանգով կամ անձամբ, իսկ քարտի տվյալներ երբեք մի՛ ուղարկիր։"},
+  {q:"Խաղի ժամանակ հայտնվում է պատուհան՝ «Սարքդ վիրուսավոր է։ Սեղմիր՝ մաքրելու համար»։",opts:["Սեղմում եմ, որ վիրուսը հեռացնեմ","Փակում եմ պատուհանը առանց սեղմելու և պատմում մեծահասակին","Սեղմում եմ պատուհանի «Չեղարկել» կոճակը"],a:1,why:"Նման պատուհանները վախեցնում են, որ սեղմես։ Նույնիսկ «Չեղարկել» կոճակը կարող է խաբեբայական լինել։ Փակիր պատուհանը կամ ամբողջ ներդիրը։"},
+ ]},
+ {title:"Անվտանգ շփման կղզի",emoji:"🏝️",img:"images/level4.png",short:"Անվտանգ շփում",questions:[
+  {q:"Առցանց ծանոթը խնդրում է գաղտնի պահել ձեր զրույցը ծնողներից։",opts:["Համաձայնվում եմ, քանի որ նա ընկեր է","Կանգ եմ առնում և պատմում վստահելի մեծահասակին","Ուղարկում եմ լուսանկար՝ վստահություն ցույց տալու համար"],a:1,why:"Եթե ինչ-որ մեկը խնդրում է թաքցնել զրույցը կամ քեզ անհարմար է զգացնել տալիս, պատմիր վստահելի մեծահասակին։"},
+  {q:"Ինչ-որ մեկը քեզանից լուսանկար է խնդրում և ասում է՝ «Մի՛ ասա ոչ մեկին»։",opts:["Ուղարկում եմ, որ չնեղանա","Խնդրում եմ, որ նախ նա ուղարկի իրենը","Չեմ ուղարկում և դիմում եմ վստահելի մեծահասակին"],a:2,why:"Դու պարտավոր չես ուղարկել լուսանկար։ Գաղտնի պահելու ճնշումը վտանգի ազդանշան է։"},
+  {q:"Ի՞նչ անել, եթե առցանց զրույցում ինչ-որ բան քեզ վախեցնում կամ անհանգստացնում է։",opts:["Դադարեցնել զրույցը և պատմել վստահելի մեծահասակին","Շարունակել, որ չնեղացնեմ դիմացինին","Ջնջել ամեն ինչ և ոչ մեկին չասել"],a:0,why:"Դադարեցրու զրույցը, անհրաժեշտության դեպքում արգելափակիր օգտատիրոջը և օգնություն խնդրիր ծնողից կամ ուսուցչից։"},
+  {q:"Դասարանի չաթում ինչ-որ մեկը անընդհատ ծաղրում է քո դասընկերոջը։",opts:["Ծիծաղող սմայլիկ եմ դնում, որ չասեն՝ վախկոտ եմ","Չեմ մասնակցում, պահում եմ էկրանի նկար, աջակցում եմ դասընկերոջս և հայտնում ուսուցչին","Լռում եմ, քանի որ դա իմ գործը չէ"],a:1,why:"Ծաղրին մասնակցելը կամ լռելը մեծացնում է վնասը։ Պահիր ապացույցը, աջակցիր տուժողին և հայտնիր վստահելի մեծահասակին։"},
+  {q:"Խաղի թիմակիցը գրում է՝ «Տուր հեռախոսահամարդ կամ անձնական հաշիվդ, խոսենք»։",opts:["Տալիս եմ, քանի որ նույն թիմում ենք","Շարունակում եմ խաղի չաթում և կոնտակտներս չեմ տալիս","Տալիս եմ միայն հեռախոսահամարս, ոչ հասցեն"],a:1,why:"Թիմակիցը դեռ անծանոթ է։ Կոնտակտային տվյալները մի՛ տուր, իսկ եթե նա պնդում է, արգելափակիր և պատմիր մեծահասակին։"},
+  {q:"Ինչ-որ մեկը քեզ վիրավորական հաղորդագրություններ է ուղարկում։ Ո՞րն է ճիշտ առաջին քայլը։",opts:["Նույն կերպ պատասխանել","Չպատասխանել, պահել հաղորդագրությունները, արգելափակել ուղարկողին","Ջնջել հաղորդագրությունները և ոչ ոքի չասել"],a:1,why:"Պատասխանելը սովորաբար խորացնում է կոնֆլիկտը։ Պահիր հաղորդագրությունները որպես ապացույց, արգելափակիր և պատմիր վստահելի մեծահասակին։"},
+ ]},
+ {title:"Կիբերպաշտպանների աշտարակ",emoji:"🛡️",img:"images/level5.png",short:"Վերջնական մարտահրավեր",questions:[
+  {q:"Խաղը հարցնում է քո ծննդյան ամբողջ ամսաթիվը։ Ի՞նչն է ճիշտ։",opts:["Լրացնում եմ առանց մտածելու","Նախ հարցնում եմ ծնողիս կամ ուսուցչիս՝ արդյոք դա անհրաժեշտ և անվտանգ է","Գրում եմ նաև տան հասցեն"],a:1,why:"Մի՛ լրացրու անձնական տվյալները ինքնաբերաբար։ Մեծահասակի հետ պարզիր՝ ինչու են դրանք պետք և ով է ստանալու։"},
+  {q:"Ընկերոջդ հաշիվը բաց է մնացել քո համակարգչում։",opts:["Կարդում եմ նրա հաղորդագրությունները","Փոխում եմ նրա գաղտնաբառը","Դուրս եմ գալիս հաշվից և չեմ նայում նրա անձնական տվյալները"],a:2,why:"Հարգիր ուրիշների գաղտնիությունը։ Մի՛ կարդա անձնական հաղորդագրությունները և մի՛ փոխիր ուրիշի հաշվի կարգավորումները։"},
+  {q:"Հիշի՛ր ամենակարևոր կանոնը․ երբ վստահ չես, թե ինչ անել…",opts:["Արագ ընտրում եմ առաջին տարբերակը","Կանգ եմ առնում և հարցնում վստահելի մեծահասակին","Տալիս եմ տվյալներս՝ փորձելու համար"],a:1,why:"Կանգ առնելը և վստահելի մեծահասակին հարցնելը խելացի ու անվտանգ քայլ է։ Պետք չէ շտապել։"},
+  {q:"Սրճարանում անվճար հանրային Wi-Fi կա։ Ի՞նչն է խելամիտ։",opts:["Մտնում եմ կարևոր հաշիվներս՝ արագ ավարտելու համար","Օգտվում եմ ընդհանուր բաների համար և կարևոր հաշիվներ չեմ բացում","Մտնում եմ հաշիվներս, եթե Wi-Fi-ը գաղտնաբառ ունի"],a:1,why:"Հանրային Wi-Fi-ում ուրիշները կարող են տեսնել քո տվյալները, նույնիսկ եթե ցանցը գաղտնաբառ ունի։ Կարևոր հաշիվներ մի՛ բացիր։"},
+  {q:"Նոր խաղը խնդրում է մուտք քո կոնտակտներին և միկրոֆոնին, թեպետ դրանք խաղալու համար պետք չեն։",opts:["Թույլատրում եմ ամեն ինչ, որ խաղը աշխատի","Ավելորդ թույլտվությունները չեմ տալիս և ստուգում եմ ծնողիս հետ","Թույլատրում եմ միայն կոնտակտները"],a:1,why:"Հավելվածը պետք է խնդրի միայն այն, ինչ իրեն իսկապես պետք է։ Ավելորդ թույլտվությունները մի՛ տուր։"},
+  {q:"Հրապարակային գրառում ես գրել՝ «Վաղը ամբողջ ընտանիքով 2 շաբաթով մեկնում ենք»։ Ի՞նչ ռիսկ կա։",opts:["Ոչ մի, դա ուրախ լուր է","Անծանոթները կարող են իմանալ, որ տունը դատարկ է","Միայն ընկերները կարող են նախանձել"],a:1,why:"Մեկնելու մասին հրապարակային գրառումը կարող է ցույց տալ, որ տունը դատարկ է։ Պատմիր վերադառնալուց հետո կամ միայն վստահելի մարդկանց։"},
+ ]}
+];
+
+const $ = id => document.getElementById(id);
+let score = 0;
+let completed = new Set();
+let currentLevel = 0;
+let questionIndex = 0;
+let levelStartScore = 0;
+let answered = false;
+let deck = [];
+const PER = 4;
+const screens = ["splash", "map", "game", "levelResult", "finalResult"];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildDeck(levelIdx) {
+  return shuffle(levels[levelIdx].questions).slice(0, PER).map(q => {
+    const correctText = q.opts[q.a];
+    const mixed = shuffle(q.opts);
+    return { ...q, opts: mixed, a: mixed.indexOf(correctText) };
+  });
+}
+
+function show(screenId) {
+  screens.forEach(id => {
+    const el = $(id);
+    if (el) el.classList.toggle("hidden", id !== screenId);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateStats() {
+  $("totalScore").textContent = score;
+  $("levelCount").textContent = completed.size;
+  $("shieldCount").textContent = completed.size;
+}
+
+function bindImageFallback(imgEl, fallbackEl) {
+  if (!imgEl || !fallbackEl) return;
+  imgEl.addEventListener("error", () => {
+    imgEl.style.display = "none";
+    fallbackEl.classList.remove("hidden");
+  });
+  imgEl.addEventListener("load", () => {
+    imgEl.style.display = "";
+    fallbackEl.classList.add("hidden");
+  });
+}
+
+function renderMap() {
+  const grid = $("mapGrid");
+  grid.innerHTML = "";
+  levels.forEach((lv, i) => {
+    const unlocked = i === 0 || completed.has(i - 1);
+    const done = completed.has(i);
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "level-card " + (done ? "done" : unlocked ? "available" : "locked");
+    card.disabled = !unlocked;
+    card.dataset.levelIndex = String(i);
+
+    const badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = done ? "✓" : unlocked ? "Բաց է" : "🔒";
+
+    const img = document.createElement("img");
+    img.className = "art";
+    img.src = lv.img;
+    img.alt = lv.title;
+
+    const fb = document.createElement("span");
+    fb.className = "emoji-fallback hidden";
+    fb.style.fontSize = "38px";
+    fb.style.margin = "6px 0";
+    fb.textContent = lv.emoji;
+    bindImageFallback(img, fb);
+
+    const title = document.createElement("strong");
+    title.textContent = `${i + 1}. ${lv.title}`;
+
+    const sub = document.createElement("small");
+    sub.textContent = done ? "Ավարտված" : unlocked ? "Սկսել մակարդակը" : "Ավարտիր նախորդը";
+
+    card.append(badge, img, fb, title, sub);
+    grid.appendChild(card);
+  });
+}
+
+function startLevel(levelIdx) {
+  currentLevel = levelIdx;
+  questionIndex = 0;
+  levelStartScore = score;
+  deck = buildDeck(levelIdx);
+  show("game");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const lv = levels[currentLevel];
+  const q = deck[questionIndex];
+  answered = false;
+
+  $("levelLabel").textContent = `ՄԱԿԱՐԴԱԿ ${currentLevel + 1} · ${lv.title}` + (currentLevel === 3 ? " · 🧑‍🏫 Խորհուրդ է տրվում ուսուցչի հետ" : "");
+  $("questionCounter").textContent = `Հարց ${questionIndex + 1}/${deck.length}`;
+  $("gameScore").textContent = score;
+  $("questionText").textContent = q.q;
+  $("progressBar").style.width = `${(questionIndex / deck.length) * 100}%`;
+  $("feedback").className = "feedback hidden";
+  $("feedback").innerHTML = "";
+  $("nextBtn").classList.add("hidden");
+  $("hintText").textContent = "Ընտրի՛ր մեկ պատասխան։";
+
+  const optsBox = $("options");
+  optsBox.innerHTML = "";
+  q.opts.forEach((opt, j) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+    btn.dataset.optionIndex = String(j);
+    btn.innerHTML = `<span class="letter">${String.fromCharCode(65 + j)}</span><span>${opt}</span>`;
+    optsBox.appendChild(btn);
+  });
+}
+
+function chooseAnswer(optionIdx) {
+  if (answered) return;
+  answered = true;
+
+  const q = deck[questionIndex];
+  const buttons = [...$("options").children];
+  const isCorrect = optionIdx === q.a;
+
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.a) b.classList.add("correct");
+    if (i === optionIdx && !isCorrect) b.classList.add("wrong");
+  });
+
+  if (isCorrect) score += 10;
+  updateStats();
+  $("gameScore").textContent = score;
+
+  const fb = $("feedback");
+  fb.className = "feedback " + (isCorrect ? "good" : "bad");
+  fb.innerHTML = `<strong>${isCorrect ? "✨ Ճի՛շտ է։ +10 միավոր" : "💡 Փորձից սովորում ենք։"}</strong>${q.why}`;
+
+  $("progressBar").style.width = `${((questionIndex + 1) / deck.length) * 100}%`;
+  $("hintText").textContent = isCorrect ? "Հիանալի որոշում։" : "Կարդա՛ բացատրությունը և հիշիր կանոնը։";
+  $("nextBtn").textContent = questionIndex === deck.length - 1 ? "Ավարտել մակարդակը ✓" : "Հաջորդ հարցը →";
+  $("nextBtn").classList.remove("hidden");
+}
+
+function finishLevel() {
+  completed.add(currentLevel);
+  updateStats();
+  renderMap();
+
+  const gained = score - levelStartScore;
+  const lv = levels[currentLevel];
+  const img = $("levelTrophyImg");
+  const fb = $("levelTrophyFallback");
+
+  fb.classList.add("hidden");
+  fb.textContent = lv.emoji;
+  img.style.display = "";
+  img.src = lv.img;
+  img.alt = lv.title;
+
+  $("levelResultTitle").textContent = `Ավարտեցիր՝ ${lv.title}`;
+  $("levelResultText").textContent = `Դու անցար այս մակարդակի բոլոր ${deck.length} հարցերը։ Հիշիր սովորած կանոնները և կիրառիր դրանք առցանց։`;
+  $("levelPoints").textContent = `+${gained} միավոր այս մակարդակում`;
+  $("continueBtn").textContent = completed.size === levels.length ? "Տեսնել վերջնական արդյունքը 🏆" : "Շարունակել →";
+  show("levelResult");
+}
+
+function showFinal() {
+  const maxScore = levels.length * PER * 10;
+  const finalScore = Math.min(score, maxScore);
+  const pct = finalScore / maxScore;
+  const stars = pct >= 0.85 ? 3 : pct >= 0.65 ? 2 : 1;
+
+  $("finalScore").textContent = finalScore;
+  $("maxScore").textContent = maxScore;
+  $("finalStars").textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
+  $("finalMessage").textContent = pct >= 0.85
+    ? "Գերազանց աշխատանք։ Դու ուշադիր կիբերպաշտպան ես։"
+    : pct >= 0.65
+      ? "Լավ աշխատանք։ Կրկնիր այն կանոնները, որոնք դժվար էին։"
+      : "Դու ավարտեցիր արկածը։ Փորձիր կրկին՝ ամրապնդելու գիտելիքներդ։";
+  show("finalResult");
+}
+
+// Հիմնական մեկնարկի կոճակի առանձին մշակում
+const startAdventureBtn = $("startAdventureBtn");
+if (startAdventureBtn) {
+  startAdventureBtn.addEventListener("click", () => {
+    renderMap();
+    show("map");
+  });
+}
+
+document.addEventListener("click", event => {
+  const levelCard = event.target.closest(".level-card");
+  if (levelCard && !levelCard.disabled) {
+    const idx = Number(levelCard.dataset.levelIndex);
+    if (!Number.isNaN(idx)) startLevel(idx);
+    return;
+  }
+
+  const optionBtn = event.target.closest(".option");
+  if (optionBtn && !optionBtn.disabled) {
+    const optIdx = Number(optionBtn.dataset.optionIndex);
+    if (!Number.isNaN(optIdx)) chooseAnswer(optIdx);
+    return;
+  }
+
+  const actionEl = event.target.closest("[data-action]");
+  if (!actionEl) return;
+
+  const action = actionEl.dataset.action;
+  if (action === "to-splash") show("splash");
+  else if (action === "back-to-map") {
+    renderMap();
+    show("map");
+  } else if (action === "next-question") {
+    if (!answered) return;
+    if (questionIndex < deck.length - 1) {
+      questionIndex += 1;
+      renderQuestion();
+    } else {
+      finishLevel();
+    }
+  } else if (action === "continue-game") {
+    if (completed.size === levels.length) showFinal();
+    else {
+      renderMap();
+      show("map");
+    }
+  } else if (action === "print-cert") {
+    window.print();
+  } else if (action === "restart-game") {
+    score = 0;
+    completed = new Set();
+    currentLevel = 0;
+    questionIndex = 0;
+    updateStats();
+    renderMap();
+    show("splash");
+  }
+});
+
+$("playerName").addEventListener("input", () => {
+  $("certName").textContent = $("playerName").value.trim() || "Կիբերիմաստունին";
+});
+
+bindImageFallback($("splashMapImg"), $("splashMapFallback"));
+bindImageFallback($("wizardImg"), $("wizardFallback"));
+bindImageFallback($("miniWizardImg"), $("miniWizardFallback"));
+bindImageFallback($("levelTrophyImg"), $("levelTrophyFallback"));
+
+updateStats();
+renderMap();
+show("splash");
+</script>
+</body>
+</html>
